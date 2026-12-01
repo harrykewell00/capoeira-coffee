@@ -2,18 +2,35 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<base href="/capoeira-coffee/">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Capoeira Coffee</title>
-<meta name="description" content="Cafés especiais da fazenda da família Capoeira Coffee, no Sudoeste de Minas. Protótipo v4 conectado à Nuvemshop.">
-<meta name="robots" content="noindex">
-<!-- Segurança: só carrega scripts do próprio site e só conversa com a API da Nuvemshop -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src https://storefront-api.tiendanube.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>Capoeira Coffee · Cafés especiais da fazenda da família</title>
+<meta name="description" content="Cafés especiais 100% arábica cultivados pela família Capoeira Coffee no Sudoeste de Minas. Da lavoura à torra, direto para a sua xícara.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://harrykewell00.github.io/capoeira-coffee/">
+<!-- Segurança: só carrega scripts do próprio site (e das ferramentas de medição, se configuradas) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src https://storefront-api.tiendanube.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b1a15">
+<!-- Compartilhamento (WhatsApp, Instagram, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Capoeira Coffee">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Capoeira Coffee · Cafés especiais da fazenda da família">
+<meta property="og:description" content="Cafés especiais 100% arábica cultivados pela família Capoeira Coffee no Sudoeste de Minas. Da lavoura à torra, direto para a sua xícara.">
+<meta property="og:url" content="https://harrykewell00.github.io/capoeira-coffee/">
+<meta property="og:image" content="https://harrykewell00.github.io/capoeira-coffee/assets/img/marca/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/marca/logo.webp">
+<link rel="apple-touch-icon" href="assets/img/marca/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://storefront-api.tiendanube.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Piazzolla:ital,opsz,wght@0,8..30,300;0,8..30,400;0,8..30,500;1,8..30,300;1,8..30,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/main.css?v=mx5ajox7">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Capoeira Coffee","legalName":"Comercial Café Capoeira Ltda","url":"https://harrykewell00.github.io/capoeira-coffee/","logo":"https://harrykewell00.github.io/capoeira-coffee/assets/img/marca/logo.png","sameAs":["https://www.instagram.com/capoeiracoffee/"],"address":{"@type":"PostalAddress","streetAddress":"Rua Maestro Nicanor Vieira, 145","addressLocality":"Areado","addressRegion":"MG","addressCountry":"BR"},"contactPoint":{"@type":"ContactPoint","telephone":"+55-35-99842-1946","contactType":"customer service","availableLanguage":"Portuguese"}}</script>
 </head>
 <body>
 
@@ -43,52 +60,91 @@
   </symbol>
 </svg>
 
-<div class="proto" id="proto">Protótipo v4 · não é o site oficial</div>
+<div class="proto" id="proto">Protótipo v5 · não é o site oficial</div>
+<a class="skip" href="#app">Pular para o conteúdo</a>
 
 <header class="site" id="header">
   <div class="wrap nav">
     <nav class="links" aria-label="Principal">
-      <a href="#/" data-go="cafes">Cafés</a>
-      <a href="#/" data-go="encontre">Encontre seu café</a>
-      <a href="#/" data-go="loja">Loja</a>
-      <a href="#/" data-go="origem">Origem</a>
+      <a href="./#cafes">Cafés</a>
+      <a href="./#encontre">Encontre seu café</a>
+      <a href="./#loja">Loja</a>
+      <a href="sobre/">Quem somos</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-label="Abrir menu"><span></span></button>
-    <a href="#/" class="brand" aria-label="Capoeira Coffee — início">
-      <img src="assets/img/marca/logo.webp" alt="Capoeira Coffee">
+    <a href="./" class="brand" aria-label="Capoeira Coffee, início">
+      <img src="assets/img/marca/logo.webp" alt="Capoeira Coffee" width="128" height="64">
     </a>
     <div class="right">
-      <button class="cart-btn" id="cartBtn" aria-label="Abrir sacola"><span class="t">Sacola</span><span class="v" id="cartVal"></span><span class="count" id="count">0</span></button>
+      <button class="icon-btn" id="searchBtn" aria-label="Buscar na loja">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+      </button>
+      <button class="icon-btn bag-btn" id="cartBtn" aria-label="Abrir sacola (vazia)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5.2 8h13.6l-1.1 11.6a1.5 1.5 0 0 1-1.5 1.4H7.8a1.5 1.5 0 0 1-1.5-1.4L5.2 8Z"/><path d="M8.8 10.5V7a3.2 3.2 0 0 1 6.4 0v3.5"/></svg>
+        <span class="count" id="count" hidden>0</span>
+      </button>
     </div>
   </div>
 </header>
 
 <div class="mnav" id="mnav" aria-hidden="true">
   <button class="x" id="mnavX">Fechar</button>
-  <nav>
-    <a href="#/" data-go="cafes">Cafés</a>
-    <a href="#/" data-go="encontre">Encontre seu café</a>
-    <a href="#/" data-go="origem">Origem</a>
-    <a href="#/" data-go="loja">Loja</a>
+  <nav aria-label="Menu">
+    <a href="./#cafes">Cafés</a>
+    <a href="./#encontre">Encontre seu café</a>
+    <a href="./#loja">Loja</a>
+    <a href="sobre/">Quem somos</a>
   </nav>
+  <ul class="mnav-sub">
+    <li><a href="#" data-account>Minha conta</a></li>
+    <li><a href="trocas/">Trocas e devoluções</a></li>
+    <li><a href="https://wa.me/5535998421946" target="_blank" rel="noopener">WhatsApp</a></li>
+  </ul>
 </div>
 
-<main id="app"></main>
+<div class="search" id="search" role="dialog" aria-modal="true" aria-label="Buscar na loja" hidden>
+  <div class="wrap">
+    <div class="s-top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>
+      <input id="q" type="search" placeholder="Buscar cafés, moedores, canecas…" autocomplete="off" aria-label="O que você procura?" data-clarity-mask="True">
+      <button class="x" id="searchX">Fechar</button>
+    </div>
+    <div class="s-res" id="sres" aria-live="polite"></div>
+  </div>
+</div>
+
+<main id="app" tabindex="-1"></main>
 
 <footer>
   <div class="wrap">
     <div class="foot-top">
       <div>
-        <a href="#/" class="brand foot-logo" aria-label="Capoeira Coffee">
-          <img src="assets/img/marca/logo.webp" alt="Capoeira Coffee">
+        <a href="./" class="brand foot-logo" aria-label="Capoeira Coffee, início">
+          <img src="assets/img/marca/logo.webp" alt="Capoeira Coffee" width="168" height="84" loading="lazy">
         </a>
         <p class="tag">Café com origem, alma e propósito.</p>
       </div>
-      <div><h4>Loja</h4><ul><li><a href="#/" data-go="cafes">Cafés especiais</a></li><li><a href="#/" data-go="loja">Drip Coffee</a></li><li><a href="#/" data-go="loja">Acessórios e preparo</a></li><li><a href="#/" data-go="encontre">Encontre seu café</a></li></ul></div>
-      <div><h4>Atendimento</h4><ul><li>(35) 99842-1946</li><li>contato@capoeiracafesespeciais.com.br</li><li>Política de privacidade</li></ul></div>
+      <div><h4>Loja</h4><ul>
+        <li><a href="./#cafes">Cafés especiais</a></li>
+        <li><a href="./#loja">Drip, preparo e acessórios</a></li>
+        <li><a href="./#encontre">Encontre seu café</a></li>
+        <li><a href="#" data-search-open>Buscar</a></li>
+      </ul></div>
+      <div><h4>Atendimento</h4><ul>
+        <li><a href="https://wa.me/5535998421946" target="_blank" rel="noopener">WhatsApp (35) 99842-1946</a></li>
+        <li><a href="mailto:contato@capoeiracafesespeciais.com.br">contato@capoeiracafesespeciais.com.br</a></li>
+        <li><a href="#" data-account>Minha conta e pedidos</a></li>
+        <li><a href="trocas/">Trocas e devoluções</a></li>
+      </ul></div>
+      <div><h4>A Capoeira</h4><ul>
+        <li><a href="sobre/">Quem somos</a></li>
+        <li><a href="https://www.instagram.com/capoeiracoffee/" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="privacidade/">Política de privacidade</a></li>
+        <li><a href="#" data-consent-open>Preferências de cookies</a></li>
+      </ul></div>
       <div><h4>Visite</h4><ul><li>Rua Maestro Nicanor Vieira, 145</li><li>Centro · Areado, MG</li></ul></div>
     </div>
-    <div class="legal"><span>Comercial Café Capoeira Ltda · CNPJ 12.240.150/0001-51</span><span>Checkout seguro Nuvemshop</span></div>
+    <div class="legal"><span>Comercial Café Capoeira Ltda · CNPJ 12.240.150/0001-51</span><span>Pagamento seguro pela Nuvemshop</span></div>
   </div>
 </footer>
 
@@ -99,7 +155,6 @@
   <div class="d-foot" id="dfoot"></div>
 </aside>
 
-
 <div class="sticky-buy" id="stickyBuy"></div>
 <a class="wa" id="wa" href="https://wa.me/5535998421946" target="_blank" rel="noopener" aria-label="Falar com a Capoeira Coffee no WhatsApp">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16.04 3C8.86 3 3.04 8.8 3.04 15.96c0 2.29.6 4.52 1.75 6.49L3 29l6.73-1.76a13 13 0 0 0 6.3 1.6h.01c7.17 0 13-5.8 13-12.96C29.04 8.8 23.2 3 16.04 3Zm0 23.65h-.01a10.8 10.8 0 0 1-5.5-1.5l-.4-.23-4 1.04 1.07-3.88-.26-.4a10.7 10.7 0 0 1-1.66-5.72c0-5.95 4.85-10.79 10.8-10.79 2.89 0 5.6 1.12 7.64 3.16a10.7 10.7 0 0 1 3.16 7.63c0 5.95-4.85 10.7-10.84 10.7Zm5.92-8.08c-.32-.16-1.91-.94-2.2-1.05-.3-.1-.51-.16-.73.16-.21.32-.83 1.05-1.02 1.26-.19.22-.37.24-.7.08-.32-.16-1.36-.5-2.59-1.6-.96-.85-1.6-1.9-1.8-2.22-.18-.32-.02-.5.15-.65.14-.15.32-.38.48-.56.16-.19.22-.32.32-.54.1-.21.06-.4-.02-.56-.08-.16-.73-1.75-1-2.4-.26-.63-.53-.54-.73-.55h-.62c-.21 0-.56.08-.86.4-.29.32-1.12 1.1-1.12 2.68s1.15 3.1 1.31 3.32c.16.21 2.26 3.44 5.47 4.83.77.33 1.36.53 1.83.68.77.24 1.46.2 2.01.12.62-.09 1.91-.78 2.18-1.53.27-.75.27-1.4.19-1.53-.08-.14-.3-.22-.62-.38Z"/></svg>
@@ -107,10 +162,13 @@
 </a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="added" id="added" role="status" aria-live="polite"></div>
+<div class="consent" id="consent" role="region" aria-label="Cookies"></div>
 
-<script src="assets/js/config.js"></script>
-<script src="assets/js/catalog.js"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/config.js?v=mx5ajox7"></script>
+<script src="assets/js/catalog.js?v=mx5ajox7"></script>
+<script src="assets/js/store.js?v=mx5ajox7"></script>
+<script src="assets/js/pages.js?v=mx5ajox7"></script>
+<script src="assets/js/analytics.js?v=mx5ajox7"></script>
+<script src="assets/js/app.js?v=mx5ajox7"></script>
 </body>
 </html>
