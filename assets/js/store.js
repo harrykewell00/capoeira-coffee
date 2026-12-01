@@ -11,11 +11,11 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 class ApiError extends Error{
   constructor(status,body){super(body?.error?.message||('HTTP '+status));this.status=status;this.code=body?.error?.code;this.reason=body?.error?.details?.reason}
 }
-async function api(path,{method='GET',body}={}){
+async function api(path,{method='GET',body,root}={}){
   const opt={method,headers:{}};
   if(method!=='GET'){opt.headers['Content-Type']='application/json';opt.body=JSON.stringify(body||{})}
   let r;
-  try{ r=await fetch(CONFIG.api+path,opt) }catch(e){ throw new ApiError(0,{error:{code:'network',message:'Sem conexão'}}) }
+  try{ r=await fetch((root||CONFIG.api)+path,opt) }catch(e){ throw new ApiError(0,{error:{code:'network',message:'Sem conexão'}}) }
   const data=r.status===204?null:await r.json().catch(()=>null);
   if(!r.ok) throw new ApiError(r.status,data);
   return data;
@@ -57,6 +57,8 @@ async function fetchAllProducts(){
   }
   return out;
 }
+/* Preço promocional do painel: "was" é o preço cheio e "off" o desconto em % */
+const offPct=v=>v.was&&v.was>v.price?Math.round((1-v.price/v.was)*100):0;
 function hydrate(item,p){
   const coffee=item.kind==='coffee'||/moagem/i.test((p.attributes||[]).join(' '));
   item.pid=p.id; item.free_shipping=!!p.free_shipping;
@@ -69,7 +71,7 @@ function hydrate(item,p){
   if(coffee) item.variants.sort((a,b)=>(a.grind==='Moído')-(b.grind==='Moído'));
   const ok=item.variants.filter(v=>v.ok), pool=ok.length?ok:item.variants;
   const ref=pool.length?pool.reduce((m,v)=>v.price<m.price?v:m):{price:0,was:null};
-  item.stock=ok.length>0; item.price=ref.price; item.was=ref.was;
+  item.stock=ok.length>0; item.price=ref.price; item.was=ref.was; item.off=offPct(ref);
 }
 async function loadCatalog(){
   const products=await fetchAllProducts(), used=new Set();
@@ -82,16 +84,47 @@ async function loadCatalog(){
   COFFEES.splice(0,COFFEES.length,...coffees);
   PRODUCTS.splice(0,PRODUCTS.length,...others);
 }
+const ALL=()=>[...COFFEES,...PRODUCTS];
 const find=s=>COFFEES.find(c=>c.slug===s)||PRODUCTS.find(r=>r.slug===s);
 const byPid=id=>COFFEES.find(c=>c.pid===id)||PRODUCTS.find(r=>r.pid===id);
-const itemUrl=c=>`#/${c.kind==='coffee'?'cafe':'produto'}/${c.slug}`;
+/* Endereços reais (relativos à <base>): cafe/rapadura/ e produto/caneca/ */
+const itemUrl=c=>`${c.kind==='coffee'?'cafe':'produto'}/${c.slug}/`;
 const defaultVariant=p=>p.variants.find(v=>v.ok);
+
+/* Dados públicos da loja: o endereço dela serve para o link "Minha conta" */
+let STORE=null;
+async function loadStore(){ try{ STORE=await api('?fields=name,url,contact') }catch(e){ STORE=null } }
+const accountUrl=()=>STORE?.url?STORE.url.replace(/\/$/,'')+'/account/login/':null;
+
+/* Parcelas sem juros e preço no Pix, como o painel configura (endpoint "unstable" da API:
+   se falhar ou mudar, o site só deixa de mostrar essa linha). */
+const PAY={};
+async function loadPayments(){
+  const ids=ALL().map(p=>p.pid).filter(Boolean);
+  for(let i=0;i<ids.length;i+=30){
+    try{
+      const r=await api(`/unstable/stores/${CONFIG.store}/payment-options?product_ids=${ids.slice(i,i+30).join(',')}`,{root:CONFIG.apiRoot});
+      for(const p of r.data||[]) for(const v of p.variants||[]){
+        const b=v.best_installment, pix=(v.payment_method_prices||[]).find(m=>m.type==='pix'&&m.discount_percentage>0);
+        PAY[v.variant_id]={inst:b&&b.interest_free&&b.count>1?{n:b.count,amount:+b.amount}:null,pix:pix?{price:+pix.price,pct:pix.discount_percentage}:null};
+      }
+    }catch(e){}
+  }
+}
+/* Linha de condições de pagamento (cards e página de produto) */
+function payLine(v){
+  const p=v&&PAY[v.id]; if(!p) return '';
+  const bits=[];
+  if(p.pix) bits.push(`<b>${brl(p.pix.price)}</b> no Pix`);
+  if(p.inst) bits.push(`${p.inst.n}x de ${brl(p.inst.amount)} sem juros`);
+  return bits.join(' · ');
+}
 
 /* =====================================================================
    Carrinho real (Storefront API)
    Guardamos só o id do carrinho; valores, promoções e estoque vêm sempre da Nuvemshop.
    ===================================================================== */
-const CART_KEY='cc4-cart-'+CONFIG.store, PAY_KEY='cc4-pay-'+CONFIG.store;
+const CART_KEY='cc5-cart-'+CONFIG.store, PAY_KEY='cc5-pay-'+CONFIG.store;
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 let cart=null, cartLocked=false, queue=Promise.resolve();
 
@@ -110,14 +143,14 @@ async function ensureCart(){
   ls.set(CART_KEY,cart.id); ls.set(PAY_KEY,null); return cart;
 }
 /* Uma escrita por vez, como a API pede. 404/409: carrinho acabou ou está em pagamento → começa outro e repete uma vez. */
-function cartWrite(fn){
+function cartWrite(fn,{retry=true}={}){
   const run=async()=>{
     setBusy(true);
     try{
       await ensureCart();
       try{ cart=(await fn(encodeURIComponent(cart.id))).cart }
       catch(e){
-        if(e.status===404||e.status===409){ forgetCart(); await ensureCart(); cart=(await fn(encodeURIComponent(cart.id))).cart }
+        if(retry&&(e.status===404||e.status===409)){ forgetCart(); await ensureCart(); cart=(await fn(encodeURIComponent(cart.id))).cart }
         else throw e;
       }
     } finally { setBusy(false); renderCart() }
@@ -127,12 +160,30 @@ function cartWrite(fn){
 const setLine=(pid,vid,quantity)=>cartWrite(id=>api(`/carts/${id}/line-items`,{method:'POST',body:{product_id:pid,variant_id:vid,quantity}}));
 const patchLine=(lid,quantity)=>cartWrite(id=>api(`/carts/${id}/line-items/${encodeURIComponent(lid)}`,{method:'PATCH',body:{quantity}}));
 const removeLine=lid=>cartWrite(id=>api(`/carts/${id}/line-items/${encodeURIComponent(lid)}`,{method:'DELETE'}));
+/* Cupom do painel: a loja aceita um por carrinho; um novo substitui o anterior */
+const applyCoupon=code=>cartWrite(id=>api(`/carts/${id}/coupons`,{method:'POST',body:{code}}),{retry:false});
+const removeCoupon=cid=>cartWrite(id=>api(`/carts/${id}/coupons/${encodeURIComponent(cid)}`,{method:'DELETE'}),{retry:false});
 const setBusy=b=>$('#drawer').classList.toggle('busy',b);
+
+/* Nome de cada tipo de desconto que a Nuvemshop aplica no carrinho */
+function discountLabel(d){
+  switch(d.type){
+    case 'coupon': return `Cupom ${esc(d.coupon?.code||'')}`;
+    case 'buy_x_pay_y': return d.buy_x_pay_y?`Leve ${d.buy_x_pay_y.buy}, pague ${d.buy_x_pay_y.pay}`:'Leve mais, pague menos';
+    case 'progressive': return d.progressive?`${d.progressive.percentage}% off a partir de ${d.progressive.minimum_quantity} un.`:'Desconto progressivo';
+    case 'cart_discount': return 'Desconto na sacola';
+    case 'cross_selling': return 'Compre junto';
+    case 'payment_method': return 'Desconto no pagamento';
+    case 'subscription': return 'Assinatura';
+    default: return 'Desconto';
+  }
+}
 
 function errorText(e,name){
   const r=e.reason||e.code;
   if(r==='out_of_stock') return `Não há mais estoque de <b>${esc(name||'este item')}</b> nessa quantidade.`;
   if(r==='unavailable'||r==='product_not_found'||r==='variant_not_found') return `<b>${esc(name||'Este item')}</b> não está mais disponível.`;
+  if(r==='coupon_rejected') return 'Esse cupom não existe ou não vale para esta sacola.';
   if(e.status===429) return 'Muitas tentativas seguidas. Tente de novo em instantes.';
   if(e.status===0) return 'Sem conexão com a loja. Verifique sua internet.';
   return 'Não foi possível atualizar a sacola. Tente de novo.';
