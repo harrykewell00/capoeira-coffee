@@ -6,6 +6,9 @@
 <title>Capoeira Coffee</title>
 <meta name="description" content="Cafés especiais da fazenda da família Capoeira Coffee, no Sudoeste de Minas. Protótipo v4 conectado à Nuvemshop.">
 <meta name="robots" content="noindex">
+<!-- Segurança: só carrega scripts do próprio site e só conversa com a API da Nuvemshop -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src https://storefront-api.tiendanube.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="assets/img/marca/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
