@@ -30,15 +30,24 @@ function showAdded(p,v,qty){
   box.onmouseleave=()=>{clearTimeout(addedT);addedT=setTimeout(()=>box.classList.remove('show'),2500)};
 }
 const hideAdded=()=>{clearTimeout(addedT);$('#added').classList.remove('show')};
+/* Só segue para o pagamento se o endereço for https e de um domínio da Nuvemshop ou da loja */
+function safeCheckout(u){
+  try{
+    const h=new URL(u).hostname, ok=new URL(u).protocol==='https:';
+    return ok&&CONFIG.checkoutHosts.some(d=>h===d||h.endsWith('.'+d));
+  }catch(e){return false}
+}
 async function checkout(btn){
   if(!cart||!cart.line_items?.length) return;
   btn.disabled=true; btn.innerHTML='Abrindo o pagamento…';
   try{
     const r=await api(`/carts/${encodeURIComponent(cart.id)}/checkout`,{method:'POST'});
+    if(!safeCheckout(r.checkout_url)) throw {status:0};
     ls.set(PAY_KEY,r.checkout_url);
     location.href=r.checkout_url;
   }catch(e){
-    if(e.status===409&&ls.get(PAY_KEY)){ location.href=ls.get(PAY_KEY); return }
+    const saved=ls.get(PAY_KEY);
+    if(e.status===409&&safeCheckout(saved)){ location.href=saved; return }
     if(e.status===404) forgetCart();
     toast(errorText(e)); renderCart();
   }
